@@ -60,4 +60,10 @@ mod tests {
             ))))))
         );
     }
+
+    #[test]
+    fn test_all() {
+        assert_eq!("meow", eval(parse(lex(String::from("meow")))));
+        assert_eq!("cat", eval(parse(lex(String::from("(((cat)))")))));
+    }
 }
