@@ -7,6 +7,16 @@ pub enum Token {
     Word(String),
 }
 
+fn lex_word(expression: &mut Peekable<Chars>) -> Token {
+    let mut word: String = String::new();
+    while let Some(c) =
+        expression.next_if(|c| *c != '(' && *c != ')' && !c.is_whitespace() && !c.is_numeric())
+    {
+        word.push(c);
+    }
+    return Token::Word(word);
+}
+
 fn lex_helper(expression: &mut Peekable<Chars>) -> Vec<Token> {
     let mut tokens: Vec<Token> = Vec::new();
     while let Some(c) = expression.peek() {
@@ -22,15 +32,11 @@ fn lex_helper(expression: &mut Peekable<Chars>) -> Vec<Token> {
                 tokens.push(Token::Close);
                 expression.next();
             }
+            _ if !c.is_whitespace() => {
+                tokens.push(lex_word(expression));
+            }
             _ => {
-                let mut word: String = String::new();
-                loop {
-                    match expression.next_if(|c| *c != '(' && *c != ')' && !c.is_whitespace()) {
-                        Some(c) => word.push(c),
-                        None => break,
-                    }
-                }
-                tokens.push(Token::Word(word));
+                expression.next();
             }
         }
     }
