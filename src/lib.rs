@@ -1,8 +1,10 @@
 mod lexer;
+mod parser;
 
 #[cfg(test)]
 mod tests {
     use crate::lexer::{Token, lex};
+    use crate::parser::{Node, parse};
 
     #[test]
     fn test_lex() {
@@ -25,7 +27,26 @@ mod tests {
     }
 
     #[test]
-    fn test_parse() {}
+    fn test_parse() {
+        assert_eq!(
+            Node::Word(String::from("meow")),
+            parse(vec![Token::Word(String::from("meow"))])
+        );
+        assert_eq!(
+            Node::Expr(Box::new(Node::Expr(Box::new(Node::Expr(Box::new(
+                Node::Word(String::from("cat"))
+            )))))),
+            parse(vec![
+                Token::Open,
+                Token::Open,
+                Token::Open,
+                Token::Word(String::from("cat")),
+                Token::Close,
+                Token::Close,
+                Token::Close
+            ])
+        );
+    }
 
     #[test]
     fn test_eval() {}
