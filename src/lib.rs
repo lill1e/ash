@@ -1,8 +1,10 @@
+mod eval;
 mod lexer;
 mod parser;
 
 #[cfg(test)]
 mod tests {
+    use crate::eval::eval;
     use crate::lexer::{Token, lex};
     use crate::parser::{Node, parse};
 
@@ -49,5 +51,13 @@ mod tests {
     }
 
     #[test]
-    fn test_eval() {}
+    fn test_eval() {
+        assert_eq!("meow", eval(Node::Word(String::from("meow"))));
+        assert_eq!(
+            "cat",
+            eval(Node::Expr(Box::new(Node::Expr(Box::new(Node::Expr(
+                Box::new(Node::Word(String::from("cat")))
+            ))))))
+        );
+    }
 }
